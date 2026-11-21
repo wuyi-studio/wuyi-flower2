@@ -254,6 +254,18 @@ border-radius: 12px;
 box-shadow: 0 2px 4px rgba(0,0,0,0.15);
 z-index: 2;
 }
+.style-card.disabled-style {
+opacity: 0.45 !important;
+filter: grayscale(0.95) !important;
+cursor: not-allowed !important;
+border-color: #cbd5e1 !important;
+background: #f8fafc !important;
+box-shadow: none !important;
+transform: none !important;
+}
+.style-card.disabled-style::after {
+display: none !important;
+}
 .style-img-wrap {
 width: 100%;
 aspect-ratio: 1 / 1;
@@ -748,8 +760,7 @@ border: none;
 </h3>
 <span id="cloudSyncStatus" class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-medium">☁️ Google 試算表已連線</span>
 </div>
-<p class="text-[11px] text-stone-500">預設開放一個月，點選後按儲存將自動同步至雲端試算表</p>
-<p class="text-[11px] text-emerald-700">手動設為可訂的日期，不受提前天數限制</p>
+<p class="text-[11px] text-stone-500">點選綠色為營業可訂、粉紅色為公休，儲存後將同步至雲端試算表</p>
 </div>
 <button type="button" id="adminClosePanelBtn" class="text-stone-400 hover:text-stone-600 text-lg leading-none">&times;</button>
 </div>
@@ -769,6 +780,75 @@ border: none;
 <p class="text-[10px] text-stone-500">取消勾選後即可開放客人選擇週一取貨</p>
 </div>
 <input type="checkbox" id="settingDisableMonday" checked class="w-4 h-4 text-amber-600 rounded cursor-pointer" />
+</div>
+<!-- ⏰ 各款式預約提前時間設定（可調整） -->
+<div class="bg-stone-50 p-2.5 rounded-xl border border-stone-200 space-y-2">
+<div class="flex items-center justify-between">
+<label class="text-xs font-bold text-stone-700 flex items-center gap-1">
+<span>⏰</span> 各款式預約提前時間設定
+</label>
+<span class="text-[10px] text-stone-500">可自訂提前門檻</span>
+</div>
+<div class="grid grid-cols-3 gap-2">
+<!-- 精緻包裝 -->
+<div class="bg-white p-2 rounded-lg border border-stone-200 flex flex-col justify-between">
+<span class="text-[11px] font-bold text-stone-700 leading-tight">💐 精緻花束</span>
+<div class="flex items-center gap-1 mt-1.5">
+<input type="number" id="settingLeadExquisiteDays" min="0" max="30" step="1" class="w-full border border-stone-300 rounded p-1 text-center font-mono font-bold text-xs text-amber-700 outline-none focus:border-amber-600" />
+<span class="text-[11px] text-stone-600 shrink-0 font-medium">天前</span>
+</div>
+</div>
+<!-- 透明包裝 -->
+<div class="bg-white p-2 rounded-lg border border-stone-200 flex flex-col justify-between">
+<span class="text-[11px] font-bold text-stone-700 leading-tight">✨ 透包花束</span>
+<div class="flex items-center gap-1 mt-1.5">
+<input type="number" id="settingLeadClearHours" min="0" max="72" step="0.5" class="w-full border border-stone-300 rounded p-1 text-center font-mono font-bold text-xs text-amber-700 outline-none focus:border-amber-600" />
+<span class="text-[11px] text-stone-600 shrink-0 font-medium">hr前</span>
+</div>
+</div>
+<!-- 其他款式 -->
+<div class="bg-white p-2 rounded-lg border border-stone-200 flex flex-col justify-between">
+<span class="text-[11px] font-bold text-stone-700 leading-tight">🌿 其他花束</span>
+<div class="flex items-center gap-1 mt-1.5">
+<input type="number" id="settingLeadOthersHours" min="0" max="168" step="1" class="w-full border border-stone-300 rounded p-1 text-center font-mono font-bold text-xs text-amber-700 outline-none focus:border-amber-600" />
+<span class="text-[11px] text-stone-600 shrink-0 font-medium">hr前</span>
+</div>
+</div>
+</div>
+<p class="text-[10px] text-amber-800 leading-tight">
+💡 預設：精緻提前4天、透包提前2小時、其他款式提前36小時；可直接修改數值，顧客端依所選日期自動檢查。
+</p>
+</div>
+<!-- 📅 預約訂購開放時間設定（每月8號開放下月規則 / 自訂天數） -->
+<div class="bg-stone-50 p-2.5 rounded-xl border border-stone-200 space-y-2">
+<div class="flex items-center justify-between">
+<label class="text-xs font-bold text-stone-700 flex items-center gap-1">
+<span>📅</span> 預約訂購開放時間設定
+</label>
+<span class="text-[10px] text-stone-500">顧客最遠可訂日</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+<label class="flex items-start gap-2 p-2 bg-white rounded-lg border border-stone-200 cursor-pointer">
+<input type="radio" name="openRangeMode" value="rule8" id="openRangeModeRule8" class="text-amber-600 mt-0.5" />
+<div>
+<span class="font-bold text-stone-800">每月 8 號開放下月</span>
+<p class="text-[10px] text-stone-500 mt-0.5 leading-tight">8號前開放至當月底，8號起開放至下月底（官方規則）</p>
+</div>
+</label>
+<label class="flex items-start gap-2 p-2 bg-white rounded-lg border border-stone-200 cursor-pointer">
+<input type="radio" name="openRangeMode" value="days" id="openRangeModeDays" class="text-amber-600 mt-0.5" />
+<div class="flex-1">
+<div class="flex items-center justify-between">
+<span class="font-bold text-stone-800">固定開放天數</span>
+<div class="flex items-center gap-1">
+<input type="number" id="settingCustomOpenDays" min="7" max="180" step="1" class="w-14 p-1 border rounded text-center font-bold text-amber-700 text-xs" />
+<span class="text-stone-500 text-[10px]">天</span>
+</div>
+</div>
+<p class="text-[10px] text-stone-500 mt-0.5 leading-tight">自今日起固定顯示指定天數</p>
+</div>
+</label>
+</div>
 </div>
 <!-- 點選模式按鈕：可以預訂 vs 不可以預訂 -->
 <div class="space-y-1">
@@ -843,7 +923,7 @@ border: none;
 <div style="margin-bottom:10px">
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
 <label style="font-size:12px;font-weight:700;color:#1e293b">
-預計取貨日期 * <span id="date-tip" style="color:#d6304d;font-size:11px;font-weight:normal">(需提前2天預訂，限50天內)</span>
+預計取貨日期 * <span id="date-tip" style="color:#d6304d;font-size:11px;font-weight:normal">(每月8號開放下月預訂，請由日曆點選取貨日)</span>
 </label>
 <span id="cust-selected-date-badge" style="font-size:11.5px;font-weight:800;color:var(--ac);background:#fff0f3;padding:2px 10px;border-radius:12px;border:1px solid #fecdd3">請由下方日曆點選</span>
 </div>
@@ -1176,6 +1256,101 @@ const GAS_CALENDAR_API = "https://script.google.com/macros/s/AKfycbzVxDkFO8UDZHU
 const CALENDAR_CATEGORY = "flower"; // 區隔標記 flower category
 const STORAGE_KEY_DATE_STATUS = "wuyi_flower_date_status_v1";
 const STORAGE_KEY_DISABLE_MONDAY = "wuyi_flower_disable_monday_v1";
+const STORAGE_KEY_LEAD_SETTINGS = "wuyi_flower_lead_settings_v1";
+// 各款式預約提前時間預設（精緻4天、透包2小時、其他36小時）
+const DEFAULT_LEAD_SETTINGS = {
+exquisiteDays: 4,
+clearHours: 2,
+othersHours: 36
+};
+let leadSettings = { ...DEFAULT_LEAD_SETTINGS };
+try {
+const savedLead = localStorage.getItem(STORAGE_KEY_LEAD_SETTINGS);
+if (savedLead) {
+const parsed = JSON.parse(savedLead);
+if (typeof parsed.exquisiteDays === 'number' && !isNaN(parsed.exquisiteDays)) leadSettings.exquisiteDays = parsed.exquisiteDays;
+if (typeof parsed.clearHours === 'number' && !isNaN(parsed.clearHours)) leadSettings.clearHours = parsed.clearHours;
+if (typeof parsed.othersHours === 'number' && !isNaN(parsed.othersHours)) leadSettings.othersHours = parsed.othersHours;
+}
+} catch(err) {}
+
+// 預約開放時間範圍設定（每月8號開放下個月規則 / 自訂天數）
+const STORAGE_KEY_OPEN_RANGE = "wuyi_flower_open_range_v1";
+const DEFAULT_OPEN_RANGE = {
+mode: "rule8", // "rule8": 每月8號開放下個月, "days": 固定天數
+customDays: 50
+};
+let openRangeSettings = { ...DEFAULT_OPEN_RANGE };
+try {
+const savedRange = localStorage.getItem(STORAGE_KEY_OPEN_RANGE);
+if (savedRange) {
+const parsed = JSON.parse(savedRange);
+if (parsed.mode === 'rule8' || parsed.mode === 'days') openRangeSettings.mode = parsed.mode;
+if (typeof parsed.customDays === 'number' && !isNaN(parsed.customDays)) openRangeSettings.customDays = parsed.customDays;
+}
+} catch(err) {}
+
+// 計算顧客最遠可訂之截止日期
+function getMaxBookingDate() {
+const now = new Date();
+const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+if (openRangeSettings.mode === "days") {
+const maxD = new Date(today);
+maxD.setDate(today.getDate() + (openRangeSettings.customDays || 50));
+return maxD;
+}
+// 規則：每月 8 號開放下個月訂購時間
+// 若今天 < 8 號：開放至當月最後一天
+// 若今天 >= 8 號：開放至下個月最後一天
+const y = today.getFullYear();
+const m = today.getMonth();
+const d = today.getDate();
+if (d >= 8) {
+return new Date(y, m + 2, 0); // 下個月最後一天
+} else {
+return new Date(y, m + 1, 0); // 當月最後一天
+}
+}
+
+// 判定特定花束款式在指定日期是否可購買（未達提前限制時反灰禁用）
+function canStyleBeOrderedOnDate(styleId, dStr) {
+if (!dStr) return { ok: false, reason: '請先選擇日期' };
+const now = new Date();
+const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const parts = dStr.split('-');
+if (parts.length < 3) return { ok: false, reason: '無效日期' };
+const target = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+target.setHours(0, 0, 0, 0);
+
+if (target < today) {
+return { ok: false, reason: '此日期已過期' };
+}
+
+if (styleId === '精緻') {
+const minDays = leadSettings.exquisiteDays || 4;
+const minDate = new Date(today);
+minDate.setDate(today.getDate() + minDays);
+if (target < minDate) {
+return { ok: false, reason: `需提前 ${minDays} 天` };
+}
+} else if (styleId === '透包') {
+const reqHours = leadSettings.clearHours || 2;
+const cutoff = new Date(now.getTime() + reqHours * 3600 * 1000);
+const latestPickup = new Date(target.getFullYear(), target.getMonth(), target.getDate(), 19, 0, 0);
+if (latestPickup < cutoff) {
+return { ok: false, reason: `需提前 ${reqHours} 小時` };
+}
+} else {
+const reqHours = leadSettings.othersHours || 36;
+const cutoff = new Date(now.getTime() + reqHours * 3600 * 1000);
+const latestPickup = new Date(target.getFullYear(), target.getMonth(), target.getDate(), 19, 0, 0);
+if (latestPickup < cutoff) {
+const desc = (reqHours >= 24 && reqHours % 24 === 0) ? `${reqHours / 24} 天` : `${reqHours} 小時`;
+return { ok: false, reason: `需提前 ${desc}` };
+}
+}
+return { ok: true };
+}
 // 狀態標準化工具
 function normalizeStatus(val) {
 if (val === true || val === 'open') return 'open';
@@ -1289,6 +1464,21 @@ if (pwd === "5151") {
 if (adminStepAuth) adminStepAuth.classList.add("hidden");
 if (adminStepPanel) adminStepPanel.classList.remove("hidden");
 if (settingDisableMonday) settingDisableMonday.checked = disableMondaySetting;
+const inpExq = e('settingLeadExquisiteDays');
+const inpClr = e('settingLeadClearHours');
+const inpOth = e('settingLeadOthersHours');
+if (inpExq) inpExq.value = leadSettings.exquisiteDays;
+if (inpClr) inpClr.value = leadSettings.clearHours;
+if (inpOth) inpOth.value = leadSettings.othersHours;
+const r8 = e('openRangeModeRule8');
+const rDays = e('openRangeModeDays');
+if (openRangeSettings.mode === 'days') {
+if (rDays) rDays.checked = true;
+} else {
+if (r8) r8.checked = true;
+}
+const custDaysInp = e('settingCustomOpenDays');
+if (custDaysInp) custDaysInp.value = openRangeSettings.customDays || 50;
 viewYear = todayObj.getFullYear();
 viewMonth = todayObj.getMonth();
 setBrush('open');
@@ -1478,6 +1668,21 @@ data = json[CALENDAR_CATEGORY];
 if (typeof data.disableMonday === "boolean") {
 disableMondaySetting = data.disableMonday;
 if (settingDisableMonday) settingDisableMonday.checked = disableMondaySetting;
+const inpExq = e('settingLeadExquisiteDays');
+const inpClr = e('settingLeadClearHours');
+const inpOth = e('settingLeadOthersHours');
+if (inpExq) inpExq.value = leadSettings.exquisiteDays;
+if (inpClr) inpClr.value = leadSettings.clearHours;
+if (inpOth) inpOth.value = leadSettings.othersHours;
+const r8 = e('openRangeModeRule8');
+const rDays = e('openRangeModeDays');
+if (openRangeSettings.mode === 'days') {
+if (rDays) rDays.checked = true;
+} else {
+if (r8) r8.checked = true;
+}
+const custDaysInp = e('settingCustomOpenDays');
+if (custDaysInp) custDaysInp.value = openRangeSettings.customDays || 50;
 localStorage.setItem(STORAGE_KEY_DISABLE_MONDAY, JSON.stringify(disableMondaySetting));
 }
 if (data.calendarDateStatus && typeof data.calendarDateStatus === "object") {
@@ -1490,6 +1695,36 @@ data.closedDates.forEach(d => { if (!calendarDateStatus[d]) calendarDateStatus[d
 }
 if (Array.isArray(data.specialOpenDates)) {
 data.specialOpenDates.forEach(d => { if (!calendarDateStatus[d]) calendarDateStatus[d] = 'open'; });
+}
+if (data.leadSettings && typeof data.leadSettings === "object") {
+if (typeof data.leadSettings.exquisiteDays === 'number' && !isNaN(data.leadSettings.exquisiteDays)) leadSettings.exquisiteDays = data.leadSettings.exquisiteDays;
+if (typeof data.leadSettings.clearHours === 'number' && !isNaN(data.leadSettings.clearHours)) leadSettings.clearHours = data.leadSettings.clearHours;
+if (typeof data.leadSettings.othersHours === 'number' && !isNaN(data.leadSettings.othersHours)) leadSettings.othersHours = data.leadSettings.othersHours;
+localStorage.setItem(STORAGE_KEY_LEAD_SETTINGS, JSON.stringify(leadSettings));
+const inpExq = e('settingLeadExquisiteDays');
+const inpClr = e('settingLeadClearHours');
+const inpOth = e('settingLeadOthersHours');
+if (inpExq) inpExq.value = leadSettings.exquisiteDays;
+if (inpClr) inpClr.value = leadSettings.clearHours;
+if (inpOth) inpOth.value = leadSettings.othersHours;
+if (data.openRangeSettings && typeof data.openRangeSettings === "object") {
+if (data.openRangeSettings.mode === 'rule8' || data.openRangeSettings.mode === 'days') {
+openRangeSettings.mode = data.openRangeSettings.mode;
+}
+if (typeof data.openRangeSettings.customDays === 'number' && !isNaN(data.openRangeSettings.customDays)) {
+openRangeSettings.customDays = data.openRangeSettings.customDays;
+}
+localStorage.setItem(STORAGE_KEY_OPEN_RANGE, JSON.stringify(openRangeSettings));
+}
+const r8 = e('openRangeModeRule8');
+const rDays = e('openRangeModeDays');
+if (openRangeSettings.mode === 'days') {
+if (rDays) rDays.checked = true;
+} else {
+if (r8) r8.checked = true;
+}
+const custDaysInp = e('settingCustomOpenDays');
+if (custDaysInp) custDaysInp.value = openRangeSettings.customDays || 50;
 }
 localStorage.setItem(STORAGE_KEY_DATE_STATUS, JSON.stringify(calendarDateStatus));
 if (typeof initCalendar === "function") initCalendar();
@@ -1528,12 +1763,30 @@ const cleanStatus = {};
 for (const k in calendarDateStatus) {
 cleanStatus[k] = normalizeStatus(calendarDateStatus[k]);
 }
+const inpExq = e('settingLeadExquisiteDays');
+const inpClr = e('settingLeadClearHours');
+const inpOth = e('settingLeadOthersHours');
+if (inpExq && !isNaN(parseInt(inpExq.value, 10))) leadSettings.exquisiteDays = Math.max(0, parseInt(inpExq.value, 10));
+if (inpClr && !isNaN(parseFloat(inpClr.value))) leadSettings.clearHours = Math.max(0, parseFloat(inpClr.value));
+if (inpOth && !isNaN(parseFloat(inpOth.value))) leadSettings.othersHours = Math.max(0, parseFloat(inpOth.value));
+const rule8Radio = e('openRangeModeRule8');
+openRangeSettings.mode = (rule8Radio && rule8Radio.checked) ? 'rule8' : 'days';
+const customDaysInp = e('settingCustomOpenDays');
+if (customDaysInp && !isNaN(parseInt(customDaysInp.value, 10))) {
+openRangeSettings.customDays = Math.max(1, parseInt(customDaysInp.value, 10));
+}
+try {
+localStorage.setItem(STORAGE_KEY_LEAD_SETTINGS, JSON.stringify(leadSettings));
+localStorage.setItem(STORAGE_KEY_OPEN_RANGE, JSON.stringify(openRangeSettings));
+} catch(err) {}
 const payload = {
 category: CALENDAR_CATEGORY,
 type: CALENDAR_CATEGORY,
 updatedAt: new Date().toISOString(),
 disableMonday: disableMondaySetting,
-calendarDateStatus: cleanStatus
+calendarDateStatus: cleanStatus,
+leadSettings: leadSettings,
+openRangeSettings: openRangeSettings
 };
 try {
 localStorage.setItem(STORAGE_KEY_DATE_STATUS, JSON.stringify(cleanStatus));
@@ -1569,17 +1822,38 @@ btn.disabled = true;
 btn.innerText = "重設中...";
 calendarDateStatus = {};
 disableMondaySetting = true;
+leadSettings = { ...DEFAULT_LEAD_SETTINGS };
+openRangeSettings = { ...DEFAULT_OPEN_RANGE };
 if (settingDisableMonday) settingDisableMonday.checked = true;
+const inpExq = e('settingLeadExquisiteDays');
+const inpClr = e('settingLeadClearHours');
+const inpOth = e('settingLeadOthersHours');
+if (inpExq) inpExq.value = leadSettings.exquisiteDays;
+if (inpClr) inpClr.value = leadSettings.clearHours;
+if (inpOth) inpOth.value = leadSettings.othersHours;
+const r8 = e('openRangeModeRule8');
+const rDays = e('openRangeModeDays');
+if (openRangeSettings.mode === 'days') {
+if (rDays) rDays.checked = true;
+} else {
+if (r8) r8.checked = true;
+}
+const custDaysInp = e('settingCustomOpenDays');
+if (custDaysInp) custDaysInp.value = openRangeSettings.customDays || 50;
 try {
 localStorage.removeItem(STORAGE_KEY_DATE_STATUS);
 localStorage.removeItem(STORAGE_KEY_DISABLE_MONDAY);
+localStorage.setItem(STORAGE_KEY_LEAD_SETTINGS, JSON.stringify(leadSettings));
+localStorage.setItem(STORAGE_KEY_OPEN_RANGE, JSON.stringify(openRangeSettings));
 } catch(err) {}
 const payload = {
 category: CALENDAR_CATEGORY,
 type: CALENDAR_CATEGORY,
 updatedAt: new Date().toISOString(),
 disableMonday: true,
-calendarDateStatus: {}
+calendarDateStatus: {},
+leadSettings: leadSettings,
+openRangeSettings: openRangeSettings
 };
 try {
 await fetch(GAS_CALENDAR_API, {
@@ -1617,37 +1891,35 @@ return true;
 }
 function checkDateBookable(dStr) {
 let now = new Date();
-now.setHours(0, 0, 0, 0);
+let today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 let parts = dStr.split('-');
 let target = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
 target.setHours(0, 0, 0, 0);
-// 1. 過去日期不可預約（店長設為可訂也不開放已過日期）
-if (target < now) {
+
+// 1. 過去日期不可預約
+if (target < today) {
 return { ok: false, reason: '已過' };
 }
-// 2. 提前天數限制（韓系透包開放當天/隔天，其他款式需提前2天）
-// 店長手動設為可訂（calendarDateStatus === 'open'）時略過此限制
-let isClear = (fl.style === '透包');
-let minDaysAhead = isClear ? 0 : 2;
-let managerOpen = isManagerExplicitOpen(dStr);
-if (!managerOpen) {
-let minDate = new Date(now);
-minDate.setDate(now.getDate() + minDaysAhead);
-if (target < minDate) {
-return { ok: false, reason: (minDaysAhead > 0 ? '需提早' : '不可訂') };
-}
-}
-// 3. 限 50 天內
-let maxDate = new Date(now);
-maxDate.setDate(now.getDate() + 50);
+
+// 2. 超過最遠開放預約日期（每月8號開放下個月規則 / 自訂天數）
+let maxDate = getMaxBookingDate();
+maxDate.setHours(23, 59, 59, 999);
 if (target > maxDate) {
-return { ok: false, reason: '超限' };
+return { ok: false, reason: '未開放' };
 }
-// 4. 店家設定休假或週一公休
+
+// 3. 店家設定休假或週一公休
 if (!isDateOpen(dStr)) {
 let isMon = (target.getDay() === 1);
 return { ok: false, reason: (isMon ? '公休' : '額滿') };
 }
+
+// 4. 當天是否有任何款式能購買？
+let canAny = ALL_STYLES.some(s => canStyleBeOrderedOnDate(s.id, dStr).ok);
+if (!canAny) {
+return { ok: false, reason: '已逾時' };
+}
+
 return { ok: true, reason: '可訂' };
 }
 function changeCustMonth(delta) {
@@ -1664,8 +1936,20 @@ renderCustomerCalendar();
 function selectCustDate(dStr) {
 let inp = e('c-date');
 if (inp) inp.value = dStr;
+
+// 日期先選：檢查當前選中的款式在此日期是否還能購買
+let curStyleCheck = canStyleBeOrderedOnDate(fl.style, dStr);
+if (!curStyleCheck.ok) {
+// 當前款式未達提前時間，自動切換至該日期第一個可購買的款式（例如透包）
+let firstAvailable = ALL_STYLES.find(s => canStyleBeOrderedOnDate(s.id, dStr).ok);
+if (firstAvailable) {
+onSelectStyle(firstAvailable.id, true);
+}
+}
+
 renderCustomerCalendar();
 validateSelectedDate(dStr);
+renderStyles(); // 重新渲染款式清單，讓不能買的反灰
 updatePreview();
 }
 function renderCustomerCalendar() {
@@ -1730,47 +2014,45 @@ badgeEl.style.borderColor = '#cbd5e1';
 function updateDateLimits() {
 let dtInput = e('c-date');
 let now = new Date();
-now.setHours(0,0,0,0);
-let maxDate = new Date(now);
-maxDate.setDate(now.getDate() + 50);
-let isClear = (fl.style === '透包');
-let minDaysAhead = isClear ? 0 : 2;
-let minDate = new Date(now);
-minDate.setDate(now.getDate() + minDaysAhead);
+let today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+let maxDate = getMaxBookingDate();
+
 let tipEl = e('date-tip');
-if(tipEl) {
-if(isClear) {
-tipEl.textContent = '(韓系透包開放當天/隔天預訂，限50天內)';
+if (tipEl) {
+if (openRangeSettings.mode === "rule8") {
+tipEl.textContent = '(每月8號開放下月預訂，請由日曆選擇取貨日)';
 } else {
-tipEl.textContent = '(需提前2天預訂，限50天內)';
+tipEl.textContent = `(開放 ${openRangeSettings.customDays || 50} 天內預訂，請由日曆選擇取貨日)`;
 }
 }
+
 // 如果目前選擇的日期無效或尚未選擇，自動尋找最近一個可以預約的日期
-// findNextAvailableDate 會一併納入「今天～提前天數門檻前」且店長手動設為可訂的日期
 let curVal = dtInput ? dtInput.value : '';
 if(!curVal || !checkDateBookable(curVal).ok) {
-let nextAvail = findNextAvailableDate(minDate, maxDate);
+let nextAvail = findNextAvailableDate(today, maxDate);
 if(dtInput) dtInput.value = nextAvail || '';
 }
+
+let finalDate = dtInput ? dtInput.value : '';
+if (finalDate) {
+let curStyleCheck = canStyleBeOrderedOnDate(fl.style, finalDate);
+if (!curStyleCheck.ok) {
+let firstAvailable = ALL_STYLES.find(s => canStyleBeOrderedOnDate(s.id, finalDate).ok);
+if (firstAvailable) {
+onSelectStyle(firstAvailable.id, true);
+}
+} else {
+onSelectStyle(fl.style, true);
+}
+}
+
 validateSelectedDate(dtInput ? dtInput.value : '');
 renderCustomerCalendar();
+renderStyles();
 }
 function findNextAvailableDate(startDate, endDate) {
-let now = new Date();
-now.setHours(0, 0, 0, 0);
-let floor = new Date(startDate.getTime());
-floor.setHours(0, 0, 0, 0);
-// 提前天數門檻（startDate）之前：僅店長手動設為可訂的日期可成為下一個可訂日。
-// 搜尋不早於今天，過去日期維持不可訂。
-if (floor > now) {
-let early = new Date(now.getTime());
-while (early < floor && early <= endDate) {
-let s = toDateStr(early);
-if (isManagerExplicitOpen(s) && checkDateBookable(s).ok) return s;
-early.setDate(early.getDate() + 1);
-}
-}
-let cur = floor > now ? new Date(floor.getTime()) : new Date(Math.max(floor.getTime(), now.getTime()));
+let cur = new Date(startDate.getTime());
+cur.setHours(0, 0, 0, 0);
 while(cur <= endDate) {
 let s = toDateStr(cur);
 if(checkDateBookable(s).ok) return s;
@@ -1818,7 +2100,29 @@ if(r1) r1.innerHTML = ROW1_STYLES.map(s => buildStyleCardHtml(s)).join('');
 if(rSub) rSub.innerHTML = SUB_STYLES.map(s => buildStyleCardHtml(s)).join('');
 }
 function buildStyleCardHtml(s) {
-let activeCls = fl.style === s.id ? 'active' : '';
+let curDate = e('c-date') ? e('c-date').value : '';
+let check = canStyleBeOrderedOnDate(s.id, curDate);
+let isAvailable = check.ok;
+let activeCls = (fl.style === s.id && isAvailable) ? 'active' : '';
+
+if (!isAvailable) {
+return `
+<div class="style-card disabled-style" onclick="onDisabledStyleClick('${s.name}', '${check.reason}')" title="${s.name}：${check.reason}">
+<div class="style-img-wrap" style="position:relative">
+<img src="${s.img}" alt="${s.name}" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'120\\' height=\\'120\\' fill=\\'%23f3f0ff\\'><rect width=\\'120\\' height=\\'120\\'/><text x=\\'50%\\' y=\\'50%\\' dominant-baseline=\\'middle\\' text-anchor=\\'middle\\' fill=\\'%23574b90\\' font-size=\\'11\\'>🌸 ${s.name}</text></svg>'">
+<span style="position:absolute;top:5px;left:5px;background:#ef4444;color:#fff;font-size:9px;font-weight:800;padding:2px 5px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,0.25);z-index:3">
+✕ ${check.reason}
+</span>
+<button type="button" class="zoom-btn" onclick="openImageModal(event, '${s.img}', '${s.name}')" title="點擊放大圖片">🔍</button>
+</div>
+<div class="style-info">
+<div class="style-name" style="color:#94a3b8">${s.name}</div>
+<div class="style-price" style="color:#ef4444;font-size:10px;font-weight:700">${check.reason}</div>
+</div>
+</div>
+`;
+}
+
 return `
 <div class="style-card ${activeCls}" onclick="onSelectStyle('${s.id}')">
 <div class="style-img-wrap">
@@ -1847,12 +2151,24 @@ function closeImageModal() {
 let m = e('image-modal');
 if(m) m.style.display = 'none';
 }
+function onDisabledStyleClick(name, reason) {
+let curDate = e('c-date') ? e('c-date').value : '';
+alert(`⚠️ 【${name}】在所選取貨日期（${curDate || '尚未選取'}）無法預訂（${reason}）。\n若需訂購此款式，請先由上方日曆點選更後面的可預訂日期！`);
+}
 // ──────────────────────────────────────────────
 // 切換選擇款式
 // ──────────────────────────────────────────────
-function onSelectStyle(styleId) {
+function onSelectStyle(styleId, silent = false) {
 let found = ALL_STYLES.find(s => s.id === styleId);
 if(!found) return;
+let curDate = e('c-date') ? e('c-date').value : '';
+let check = canStyleBeOrderedOnDate(found.id, curDate);
+if (!check.ok) {
+if (!silent) {
+alert(`⚠️ 【${found.name}】在所選日期（${curDate || '尚未選取'}）無法預訂（${check.reason}），請更換取貨日期！`);
+}
+return;
+}
 fl.style = found.id;
 fl.specSize = '';
 // 精緻與透明包裝花束：由客人自填預算，不預先帶入金額
@@ -1872,8 +2188,6 @@ updateTissueVisibility();
 updateWrapVisibility();
 // 5. 色系按鈕渲染（花材主色系：全部皆可複選最多三種）
 renderColorButtons();
-// 6. 日期限制連動更新（透包可當天/隔天預訂，其他需提前2天）
-updateDateLimits();
 renderStyles();
 calcTotal();
 }
@@ -2424,6 +2738,12 @@ if(!checkBook.ok) {
 alert(`⚠️ 您選取的日期【${dtVal}】為不可預約（${checkBook.reason}），請於日曆選擇綠色可預訂之日期！`);
 return;
 }
+let styleCheck = canStyleBeOrderedOnDate(fl.style, dtVal);
+if(!styleCheck.ok) {
+let styleObj = ALL_STYLES.find(s => s.id === fl.style);
+alert(`⚠️ 目前選取的【${styleObj ? styleObj.name : fl.style}】在【${dtVal}】不可預約（${styleCheck.reason}），請於日曆選擇其他可預訂日期或更換款式！`);
+return;
+}
 // 驗證自訂預算合理性（精緻與透包讓客人自填）
 if(fl.style === '精緻') {
 if(!fl.base || fl.base < 1280 || fl.base > 3000) {
@@ -2464,10 +2784,8 @@ function closeModal() {
 e('finish-modal').style.display = 'none';
 }
 // ──────────────────────────────────────────────
-// 頁面初始化
+// 頁面初始化（遵循：日期先選，款式依日期動態過濾並反灰不可選）
 // ──────────────────────────────────────────────
-renderStyles();
-onSelectStyle('精緻'); // 預設選中精緻包裝花束
 updateDateLimits();
 calcTotal();
 loadCalendarFromGAS();
