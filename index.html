@@ -1896,28 +1896,29 @@ let parts = dStr.split('-');
 let target = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
 target.setHours(0, 0, 0, 0);
 
+let unavailableReason = (target.getDay() === 1) ? '休息' : '已滿單';
+
 // 1. 過去日期不可預約
 if (target < today) {
-return { ok: false, reason: '已過' };
+return { ok: false, reason: unavailableReason };
 }
 
 // 2. 超過最遠開放預約日期（每月8號開放下個月規則 / 自訂天數）
 let maxDate = getMaxBookingDate();
 maxDate.setHours(23, 59, 59, 999);
 if (target > maxDate) {
-return { ok: false, reason: '未開放' };
+return { ok: false, reason: unavailableReason };
 }
 
 // 3. 店家設定休假或週一公休
 if (!isDateOpen(dStr)) {
-let isMon = (target.getDay() === 1);
-return { ok: false, reason: (isMon ? '公休' : '額滿') };
+return { ok: false, reason: unavailableReason };
 }
 
 // 4. 當天是否有任何款式能購買？
 let canAny = ALL_STYLES.some(s => canStyleBeOrderedOnDate(s.id, dStr).ok);
 if (!canAny) {
-return { ok: false, reason: '已逾時' };
+return { ok: false, reason: unavailableReason };
 }
 
 return { ok: true, reason: '可訂' };
