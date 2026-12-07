@@ -850,17 +850,21 @@ border: none;
 </label>
 </div>
 </div>
-<!-- 點選模式按鈕：可以預訂 vs 不可以預訂 -->
+<!-- 點選模式按鈕：可以預訂 vs 精緻不可訂 vs 全店不可訂 -->
 <div class="space-y-1">
 <label class="block text-xs font-semibold text-stone-700">用按的設定日期（選取動作後點擊日曆）：</label>
-<div class="grid grid-cols-2 gap-2">
-<button type="button" id="brushOpenBtn" class="py-2 px-2 rounded-xl border-2 text-xs font-bold flex items-center justify-center gap-1.5 transition bg-emerald-50 border-emerald-500 text-emerald-800 shadow-sm">
-<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
-按了設為【可以預訂】
+<div class="grid grid-cols-3 gap-1.5">
+<button type="button" id="brushOpenBtn" class="py-2 px-1.5 rounded-xl border-2 text-[11px] font-bold flex items-center justify-center gap-1 transition bg-emerald-50 border-emerald-500 text-emerald-800 shadow-sm">
+<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0"></span>
+<span>可以預訂</span>
 </button>
-<button type="button" id="brushClosedBtn" class="py-2 px-2 rounded-xl border-2 text-xs font-bold flex items-center justify-center gap-1.5 transition bg-white border-stone-200 text-stone-600 hover:bg-rose-50 hover:border-rose-300">
-<span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
-按了設為【不可預訂】
+<button type="button" id="brushNoExquisiteBtn" class="py-2 px-1.5 rounded-xl border-2 text-[11px] font-bold flex items-center justify-center gap-1 transition bg-white border-stone-200 text-stone-600 hover:bg-purple-50 hover:border-purple-300">
+<span class="w-2 h-2 rounded-full bg-purple-500 inline-block shrink-0"></span>
+<span>精緻不可訂</span>
+</button>
+<button type="button" id="brushClosedBtn" class="py-2 px-1.5 rounded-xl border-2 text-[11px] font-bold flex items-center justify-center gap-1 transition bg-white border-stone-200 text-stone-600 hover:bg-rose-50 hover:border-rose-300">
+<span class="w-2 h-2 rounded-full bg-rose-500 inline-block shrink-0"></span>
+<span>全店不可訂</span>
 </button>
 </div>
 </div>
@@ -886,12 +890,24 @@ border: none;
 <div class="pt-1 flex items-center justify-between text-[11px] text-stone-500 border-t border-stone-100">
 <div class="flex items-center gap-2">
 <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-500 inline-block"></span>可訂</span>
+<span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-purple-500 inline-block"></span>無精緻</span>
 <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-rose-400 inline-block"></span>休假/滿</span>
 </div>
 <div class="flex items-center gap-2">
 <button type="button" id="adminQuickAllOpenBtn" class="text-emerald-700 font-bold hover:underline">⚡ 本月全開</button>
 <button type="button" id="adminQuickMonCloseBtn" class="text-stone-600 hover:underline">🚫 週一全休</button>
 </div>
+</div>
+<!-- 💐 精緻包裝花束例外不可訂日期清單 -->
+<div class="bg-purple-50/70 p-2.5 rounded-xl border border-purple-200 space-y-1.5">
+<div class="flex items-center justify-between">
+<span class="text-[11px] font-bold text-purple-800 flex items-center gap-1">
+<span>💐</span> 精緻包裝例外不可訂日期
+<span id="exquisiteClosedCountBadge" class="text-[10px] bg-purple-200 text-purple-900 px-1.5 py-0.5 rounded-full font-bold">0 天</span>
+</span>
+<button type="button" id="clearExquisiteClosedBtn" class="text-[10px] text-purple-700 hover:text-purple-900 font-semibold hover:underline hidden">清除全部</button>
+</div>
+<div id="exquisiteClosedChips" class="flex flex-wrap gap-1 text-[10.5px]"></div>
 </div>
 <!-- 儲存與恢復按鈕 -->
 <div class="grid grid-cols-2 gap-2 pt-2 border-t border-stone-100">
@@ -1257,6 +1273,34 @@ const CALENDAR_CATEGORY = "flower"; // 區隔標記 flower category
 const STORAGE_KEY_DATE_STATUS = "wuyi_flower_date_status_v1";
 const STORAGE_KEY_DISABLE_MONDAY = "wuyi_flower_disable_monday_v1";
 const STORAGE_KEY_LEAD_SETTINGS = "wuyi_flower_lead_settings_v1";
+const STORAGE_KEY_EXQUISITE_CLOSED = "wuyi_flower_exquisite_closed_v1";
+// 精緻包裝花束例外不可預訂日期清單（YYYY-MM-DD 陣列）
+let exquisiteClosedDates = [];
+function normalizeDateList(list) {
+if (!Array.isArray(list)) return [];
+const set = new Set();
+list.forEach(d => {
+if (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.trim())) {
+set.add(d.trim());
+}
+});
+return Array.from(set).sort();
+}
+try {
+const savedExqClosed = localStorage.getItem(STORAGE_KEY_EXQUISITE_CLOSED);
+if (savedExqClosed) {
+exquisiteClosedDates = normalizeDateList(JSON.parse(savedExqClosed));
+}
+} catch(err) {}
+function isExquisiteClosedOnDate(dStr) {
+return Array.isArray(exquisiteClosedDates) && exquisiteClosedDates.includes(dStr);
+}
+function setExquisiteClosedOnDate(dStr, isClosed) {
+const set = new Set(Array.isArray(exquisiteClosedDates) ? exquisiteClosedDates : []);
+if (isClosed) set.add(dStr);
+else set.delete(dStr);
+exquisiteClosedDates = Array.from(set).sort();
+}
 // 各款式預約提前時間預設（精緻4天、透包2小時、其他36小時）
 const DEFAULT_LEAD_SETTINGS = {
 exquisiteDays: 4,
@@ -1327,6 +1371,9 @@ return { ok: false, reason: '此日期已過期' };
 }
 
 if (styleId === '精緻') {
+if (isExquisiteClosedOnDate(dStr)) {
+return { ok: false, reason: '當日不開放' };
+}
 const minDays = leadSettings.exquisiteDays || 4;
 const minDate = new Date(today);
 minDate.setDate(today.getDate() + minDays);
@@ -1412,7 +1459,11 @@ const adminClosePanelBtn = document.getElementById("adminClosePanelBtn");
 const quickUnlockAllBtn = document.getElementById("quickUnlockAllBtn");
 const settingDisableMonday = document.getElementById("settingDisableMonday");
 const brushOpenBtn = document.getElementById("brushOpenBtn");
+const brushNoExquisiteBtn = document.getElementById("brushNoExquisiteBtn");
 const brushClosedBtn = document.getElementById("brushClosedBtn");
+const exquisiteClosedChips = document.getElementById("exquisiteClosedChips");
+const exquisiteClosedCountBadge = document.getElementById("exquisiteClosedCountBadge");
+const clearExquisiteClosedBtn = document.getElementById("clearExquisiteClosedBtn");
 const prevMonthBtn = document.getElementById("prevMonthBtn");
 const nextMonthBtn = document.getElementById("nextMonthBtn");
 const calendarMonthTitle = document.getElementById("calendarMonthTitle");
@@ -1422,7 +1473,7 @@ const adminQuickMonCloseBtn = document.getElementById("adminQuickMonCloseBtn");
 const adminSaveSettingsBtn = document.getElementById("adminSaveSettingsBtn");
 const adminResetDefaultBtn = document.getElementById("adminResetDefaultBtn");
 const cloudSyncStatus = document.getElementById("cloudSyncStatus");
-let currentBrush = 'open'; // 'open' | 'closed'
+let currentBrush = 'open'; // 'open' | 'no_exquisite' | 'closed'
 const todayObj = new Date();
 let viewYear = todayObj.getFullYear();
 let viewMonth = todayObj.getMonth();
@@ -1483,6 +1534,7 @@ viewYear = todayObj.getFullYear();
 viewMonth = todayObj.getMonth();
 setBrush('open');
 renderAdminCalendar();
+renderExquisiteClosedChips();
 } else {
 if (adminPwdError) adminPwdError.classList.remove("hidden");
 if (adminPwdInput) {
@@ -1511,16 +1563,60 @@ openAdminModal();
 function setBrush(mode) {
 currentBrush = mode;
 if (!brushOpenBtn || !brushClosedBtn) return;
-if (mode === 'open') {
-brushOpenBtn.className = "py-2 px-2 rounded-xl border-2 text-xs font-bold flex items-center justify-center gap-1.5 transition bg-emerald-50 border-emerald-500 text-emerald-800 shadow-sm";
-brushClosedBtn.className = "py-2 px-2 rounded-xl border-2 text-xs font-bold flex items-center justify-center gap-1.5 transition bg-white border-stone-200 text-stone-600 hover:bg-rose-50 hover:border-rose-300";
-} else {
-brushClosedBtn.className = "py-2 px-2 rounded-xl border-2 text-xs font-bold flex items-center justify-center gap-1.5 transition bg-rose-50 border-rose-500 text-rose-800 shadow-sm";
-brushOpenBtn.className = "py-2 px-2 rounded-xl border-2 text-xs font-bold flex items-center justify-center gap-1.5 transition bg-white border-stone-200 text-stone-600 hover:bg-emerald-50 hover:border-emerald-300";
+const baseCls = "py-2 px-1.5 rounded-xl border-2 text-[11px] font-bold flex items-center justify-center gap-1 transition";
+const inactiveOpen = `${baseCls} bg-white border-stone-200 text-stone-600 hover:bg-emerald-50 hover:border-emerald-300`;
+const inactiveNoExq = `${baseCls} bg-white border-stone-200 text-stone-600 hover:bg-purple-50 hover:border-purple-300`;
+const inactiveClosed = `${baseCls} bg-white border-stone-200 text-stone-600 hover:bg-rose-50 hover:border-rose-300`;
+brushOpenBtn.className = (mode === 'open') ? `${baseCls} bg-emerald-50 border-emerald-500 text-emerald-800 shadow-sm` : inactiveOpen;
+if (brushNoExquisiteBtn) {
+brushNoExquisiteBtn.className = (mode === 'no_exquisite') ? `${baseCls} bg-purple-50 border-purple-500 text-purple-800 shadow-sm` : inactiveNoExq;
 }
+brushClosedBtn.className = (mode === 'closed') ? `${baseCls} bg-rose-50 border-rose-500 text-rose-800 shadow-sm` : inactiveClosed;
 }
 if (brushOpenBtn) brushOpenBtn.addEventListener("click", () => setBrush('open'));
+if (brushNoExquisiteBtn) brushNoExquisiteBtn.addEventListener("click", () => setBrush('no_exquisite'));
 if (brushClosedBtn) brushClosedBtn.addEventListener("click", () => setBrush('closed'));
+function renderExquisiteClosedChips() {
+if (!exquisiteClosedChips) return;
+const todayStr = formatYMD(new Date());
+const list = normalizeDateList(exquisiteClosedDates).filter(d => d >= todayStr);
+if (exquisiteClosedCountBadge) {
+exquisiteClosedCountBadge.textContent = `${list.length} 天`;
+}
+if (clearExquisiteClosedBtn) {
+if (list.length > 0) clearExquisiteClosedBtn.classList.remove("hidden");
+else clearExquisiteClosedBtn.classList.add("hidden");
+}
+if (list.length === 0) {
+exquisiteClosedChips.innerHTML = `<span class="text-[10px] text-purple-600/80">尚未設定例外日期（切換上方「精緻不可訂」後點擊日曆即可標記，其餘款式當日仍可預訂）</span>`;
+return;
+}
+exquisiteClosedChips.innerHTML = list.map(d => `
+<span class="inline-flex items-center gap-1 bg-white border border-purple-300 text-purple-800 font-semibold px-2 py-0.5 rounded-full">
+<span>${d}</span>
+<button type="button" data-remove-exq="${d}" class="text-purple-400 hover:text-purple-800 font-bold leading-none cursor-pointer" title="移除此例外日期">&times;</button>
+</span>
+`).join('');
+exquisiteClosedChips.querySelectorAll('[data-remove-exq]').forEach(btn => {
+btn.addEventListener('click', function() {
+const targetDate = this.getAttribute('data-remove-exq');
+setExquisiteClosedOnDate(targetDate, false);
+renderAdminCalendar();
+renderExquisiteClosedChips();
+renderCustomerCalendar();
+renderStyles();
+});
+});
+}
+if (clearExquisiteClosedBtn) {
+clearExquisiteClosedBtn.addEventListener("click", () => {
+exquisiteClosedDates = [];
+renderAdminCalendar();
+renderExquisiteClosedChips();
+renderCustomerCalendar();
+renderStyles();
+});
+}
 if (settingDisableMonday) {
 settingDisableMonday.addEventListener("change", function() {
 disableMondaySetting = this.checked;
@@ -1536,10 +1632,14 @@ const today = new Date();
 today.setHours(0,0,0,0);
 const oneMonthAhead = new Date(today.getFullYear(), today.getMonth() + 1, today.getDate());
 for (let d = new Date(today); d <= oneMonthAhead; d.setDate(d.getDate() + 1)) {
-calendarDateStatus[formatYMD(d)] = 'open';
+const dStr = formatYMD(d);
+calendarDateStatus[dStr] = 'open';
+setExquisiteClosedOnDate(dStr, false);
 }
 renderAdminCalendar();
+renderExquisiteClosedChips();
 renderCustomerCalendar();
+renderStyles();
 alert("🎉 已一鍵解鎖！今天起到未來一個月的所有日期皆可預訂。請記得點擊「儲存並套用日曆」同步至雲端！");
 });
 }
@@ -1568,19 +1668,49 @@ cell.className += " bg-stone-100 text-stone-300 cursor-not-allowed border border
 cell.innerHTML = `<span class="text-xs">${day}</span><span class="text-[9px] leading-none">-</span>`;
 } else {
 const status = typeof getDateStatus === 'function' ? getDateStatus(dStr) : (calendarDateStatus[dStr] || 'open');
+const exqClosed = isExquisiteClosedOnDate(dStr);
 cell.dataset.date = dStr;
-if (status === 'open') {
-cell.className += " bg-emerald-50 text-emerald-800 border-2 border-emerald-400 font-bold hover:brightness-95 cursor-pointer shadow-xs";
-cell.innerHTML = `<span class="text-xs leading-tight">${day}</span><span class="text-[9px] text-emerald-600 leading-none font-medium">可訂</span>`;
-} else {
+if (status === 'closed') {
 cell.className += " bg-rose-50 text-rose-500 border border-rose-200 hover:brightness-95 cursor-pointer line-through";
 cell.innerHTML = `<span class="text-xs leading-tight">${day}</span><span class="text-[9px] text-rose-400 leading-none no-underline font-medium">休</span>`;
+} else if (exqClosed) {
+cell.className += " bg-purple-50 text-purple-800 border-2 border-purple-400 font-bold hover:brightness-95 cursor-pointer shadow-xs";
+cell.innerHTML = `<span class="text-xs leading-tight">${day}</span><span class="text-[9px] text-purple-600 leading-none font-medium">無精緻</span>`;
+} else {
+cell.className += " bg-emerald-50 text-emerald-800 border-2 border-emerald-400 font-bold hover:brightness-95 cursor-pointer shadow-xs";
+cell.innerHTML = `<span class="text-xs leading-tight">${day}</span><span class="text-[9px] text-emerald-600 leading-none font-medium">可訂</span>`;
 }
 cell.addEventListener("click", function() {
 const currentStatus = typeof getDateStatus === 'function' ? getDateStatus(dStr) : (calendarDateStatus[dStr] || 'open');
-calendarDateStatus[dStr] = currentStatus !== currentBrush ? currentBrush : (currentBrush === 'open' ? 'closed' : 'open');
+const currentExqClosed = isExquisiteClosedOnDate(dStr);
+if (currentBrush === 'no_exquisite') {
+if (currentStatus === 'open' && currentExqClosed) {
+setExquisiteClosedOnDate(dStr, false);
+} else {
+calendarDateStatus[dStr] = 'open';
+setExquisiteClosedOnDate(dStr, true);
+}
+} else if (currentBrush === 'open') {
+if (currentStatus !== 'open' || currentExqClosed) {
+calendarDateStatus[dStr] = 'open';
+setExquisiteClosedOnDate(dStr, false);
+} else {
+calendarDateStatus[dStr] = 'closed';
+setExquisiteClosedOnDate(dStr, false);
+}
+} else {
+if (currentStatus !== 'closed') {
+calendarDateStatus[dStr] = 'closed';
+setExquisiteClosedOnDate(dStr, false);
+} else {
+calendarDateStatus[dStr] = 'open';
+setExquisiteClosedOnDate(dStr, false);
+}
+}
 renderAdminCalendar();
+renderExquisiteClosedChips();
 renderCustomerCalendar();
+renderStyles();
 });
 }
 calendarGrid.appendChild(cell);
@@ -1606,10 +1736,16 @@ const totalDays = new Date(viewYear, viewMonth + 1, 0).getDate();
 const today = new Date(); today.setHours(0,0,0,0);
 for (let day = 1; day <= totalDays; day++) {
 const d = new Date(viewYear, viewMonth, day); d.setHours(0,0,0,0);
-if (d >= today) calendarDateStatus[`${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`] = 'open';
+if (d >= today) {
+const dStr = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+calendarDateStatus[dStr] = 'open';
+setExquisiteClosedOnDate(dStr, false);
+}
 }
 renderAdminCalendar();
+renderExquisiteClosedChips();
 renderCustomerCalendar();
+renderStyles();
 });
 }
 if (adminQuickMonCloseBtn) {
@@ -1619,11 +1755,15 @@ const today = new Date(); today.setHours(0,0,0,0);
 for (let day = 1; day <= totalDays; day++) {
 const d = new Date(viewYear, viewMonth, day); d.setHours(0,0,0,0);
 if (d >= today && d.getDay() === 1) {
-calendarDateStatus[`${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`] = 'closed';
+const dStr = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+calendarDateStatus[dStr] = 'closed';
+setExquisiteClosedOnDate(dStr, false);
 }
 }
 renderAdminCalendar();
+renderExquisiteClosedChips();
 renderCustomerCalendar();
+renderStyles();
 });
 }
 // ============================================
@@ -1726,10 +1866,18 @@ if (r8) r8.checked = true;
 const custDaysInp = e('settingCustomOpenDays');
 if (custDaysInp) custDaysInp.value = openRangeSettings.customDays || 50;
 }
+if (Array.isArray(data.exquisiteClosedDates)) {
+exquisiteClosedDates = normalizeDateList(data.exquisiteClosedDates);
+localStorage.setItem(STORAGE_KEY_EXQUISITE_CLOSED, JSON.stringify(exquisiteClosedDates));
+} else if (data.leadSettings && Array.isArray(data.leadSettings.exquisiteClosedDates)) {
+exquisiteClosedDates = normalizeDateList(data.leadSettings.exquisiteClosedDates);
+localStorage.setItem(STORAGE_KEY_EXQUISITE_CLOSED, JSON.stringify(exquisiteClosedDates));
+}
 localStorage.setItem(STORAGE_KEY_DATE_STATUS, JSON.stringify(calendarDateStatus));
 if (typeof initCalendar === "function") initCalendar();
 if (adminModal && !adminModal.classList.contains("hidden") && adminStepPanel && !adminStepPanel.classList.contains("hidden")) {
 renderAdminCalendar();
+renderExquisiteClosedChips();
 }
 if (cloudSyncStatus) {
 cloudSyncStatus.innerHTML = '☁️ Google 試算表已連線 (flower)';
@@ -1775,9 +1923,12 @@ const customDaysInp = e('settingCustomOpenDays');
 if (customDaysInp && !isNaN(parseInt(customDaysInp.value, 10))) {
 openRangeSettings.customDays = Math.max(1, parseInt(customDaysInp.value, 10));
 }
+const cleanExquisiteClosed = normalizeDateList(exquisiteClosedDates);
+exquisiteClosedDates = cleanExquisiteClosed;
 try {
 localStorage.setItem(STORAGE_KEY_LEAD_SETTINGS, JSON.stringify(leadSettings));
 localStorage.setItem(STORAGE_KEY_OPEN_RANGE, JSON.stringify(openRangeSettings));
+localStorage.setItem(STORAGE_KEY_EXQUISITE_CLOSED, JSON.stringify(cleanExquisiteClosed));
 } catch(err) {}
 const payload = {
 category: CALENDAR_CATEGORY,
@@ -1785,8 +1936,9 @@ type: CALENDAR_CATEGORY,
 updatedAt: new Date().toISOString(),
 disableMonday: disableMondaySetting,
 calendarDateStatus: cleanStatus,
-leadSettings: leadSettings,
-openRangeSettings: openRangeSettings
+leadSettings: { ...leadSettings, exquisiteClosedDates: cleanExquisiteClosed },
+openRangeSettings: openRangeSettings,
+exquisiteClosedDates: cleanExquisiteClosed
 };
 try {
 localStorage.setItem(STORAGE_KEY_DATE_STATUS, JSON.stringify(cleanStatus));
@@ -1822,6 +1974,7 @@ btn.disabled = true;
 btn.innerText = "重設中...";
 calendarDateStatus = {};
 disableMondaySetting = true;
+exquisiteClosedDates = [];
 leadSettings = { ...DEFAULT_LEAD_SETTINGS };
 openRangeSettings = { ...DEFAULT_OPEN_RANGE };
 if (settingDisableMonday) settingDisableMonday.checked = true;
@@ -1843,6 +1996,7 @@ if (custDaysInp) custDaysInp.value = openRangeSettings.customDays || 50;
 try {
 localStorage.removeItem(STORAGE_KEY_DATE_STATUS);
 localStorage.removeItem(STORAGE_KEY_DISABLE_MONDAY);
+localStorage.removeItem(STORAGE_KEY_EXQUISITE_CLOSED);
 localStorage.setItem(STORAGE_KEY_LEAD_SETTINGS, JSON.stringify(leadSettings));
 localStorage.setItem(STORAGE_KEY_OPEN_RANGE, JSON.stringify(openRangeSettings));
 } catch(err) {}
@@ -1852,8 +2006,9 @@ type: CALENDAR_CATEGORY,
 updatedAt: new Date().toISOString(),
 disableMonday: true,
 calendarDateStatus: {},
-leadSettings: leadSettings,
-openRangeSettings: openRangeSettings
+leadSettings: { ...leadSettings, exquisiteClosedDates: [] },
+openRangeSettings: openRangeSettings,
+exquisiteClosedDates: []
 };
 try {
 await fetch(GAS_CALENDAR_API, {
@@ -1868,6 +2023,7 @@ btn.disabled = false;
 btn.innerText = originalText;
 if (typeof initCalendar === "function") initCalendar();
 renderAdminCalendar();
+renderExquisiteClosedChips();
 renderCustomerCalendar();
 closeAdminModal();
 alert("🔄 已成功恢復為預設規則，並同步重設至 Google 雲端試算表 (flower)！");
@@ -2154,7 +2310,7 @@ if(m) m.style.display = 'none';
 }
 function onDisabledStyleClick(name, reason) {
 let curDate = e('c-date') ? e('c-date').value : '';
-alert(`⚠️ 【${name}】在所選取貨日期（${curDate || '尚未選取'}）無法預訂（${reason}）。\n若需訂購此款式，請先由上方日曆點選更後面的可預訂日期！`);
+alert(`⚠️ 【${name}】在所選取貨日期（${curDate || '尚未選取'}）無法預訂（${reason}）。\n若需訂購此款式，請先由上方日曆點選其他可預訂日期！`);
 }
 // ──────────────────────────────────────────────
 // 切換選擇款式
