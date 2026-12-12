@@ -931,6 +931,12 @@ border: none;
 <input type="text" class="input" id="c-name" placeholder="請填寫訂購姓名" oninput="updatePreview()">
 </div>
 <div class="input-field">
+<label>LINE名稱 *</label>
+<input type="text" class="input" id="c-line-name" placeholder="請填寫您的 LINE 名稱" oninput="updatePreview()">
+</div>
+</div>
+<div class="input-row" style="grid-template-columns:1fr">
+<div class="input-field">
 <label>聯絡電話 *</label>
 <input type="tel" class="input" id="c-phone" placeholder="取貨時核對電話" oninput="updatePreview()">
 </div>
@@ -2797,6 +2803,7 @@ submitBtn.classList.add('disabled');
 // ──────────────────────────────────────────────
 function buildLineMessage() {
 let name = e('c-name').value.trim() || '未填寫姓名';
+let lineName = e('c-line-name') ? (e('c-line-name').value.trim() || '未填寫LINE名稱') : '未填寫LINE名稱';
 let phone = e('c-phone').value.trim() || '未填寫電話';
 let date = e('c-date').value.trim() || '未指定日期';
 let time = e('c-time').value || '17:00';
@@ -2820,6 +2827,7 @@ let tot = e('disp-total').textContent;
 let msg = `   【WUYI門市花束預訂單】\n` +
 `－－－－－－－－－－－－－\n` +
 `•訂購姓名：${name}\n` +
+`•LINE名稱：${lineName}\n` +
 `•聯絡電話：${phone}\n` +
 `•取貨日期：${date}\n` +
 `•取貨時間：${time}\n` +
@@ -2871,10 +2879,16 @@ chk.scrollIntoView({ behavior: 'smooth', block: 'center' });
 return;
 }
 let name = e('c-name').value.trim();
+let lineName = e('c-line-name') ? e('c-line-name').value.trim() : '';
 let phone = e('c-phone').value.trim();
 if(!name) {
 alert('請填寫您的「訂購姓名」喔！');
 e('c-name').focus();
+return;
+}
+if(!lineName) {
+alert('請填寫您的「LINE名稱」方便核對訂單喔！');
+if(e('c-line-name')) e('c-line-name').focus();
 return;
 }
 if(!phone) {
