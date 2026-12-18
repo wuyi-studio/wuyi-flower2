@@ -61,6 +61,6 @@ git push -u origin main
 
 若日後需更換官方 LINE 帳號，直接開啟 `index.html`：
 ```javascript
-const LINE_OA_ID = "@230fpemy"; // 修改為您的官方 LINE ID
+const LINE_OA_ID = "@wuyi.tn"; // 修改為您的官方 LINE ID
 ```
 門市取貨地址與公休日亦可在 HTML 頂部資訊區塊調整。
